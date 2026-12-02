@@ -475,7 +475,7 @@ export default definePlugin({
     },
 
     normalizeGoLiveQuality(quality: { capture?: { width?: number; height?: number; framerate?: number }; encode?: { width?: number; height?: number; framerate?: number; pixelCount?: number }; bitrateTarget?: number }) {
-        if (!this.getActualFps() && !this.getActualResolution() && !this.getActualBitrate()) return quality;
+        if (!quality || (!this.getActualFps() && !this.getActualResolution() && !this.getActualBitrate())) return quality;
         const width = this.getActualWidth(), height = this.getActualResolution(), fps = this.getActualFps();
         return {
             ...quality,
