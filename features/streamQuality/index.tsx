@@ -37,16 +37,17 @@ const CROP_FRAME_H = Math.round(CROP_FRAME_W * 9 / 16);
 const CROP_FRAME_LEFT = (CROP_STAGE_W - CROP_FRAME_W) / 2;
 const CROP_FRAME_TOP = (CROP_STAGE_H - CROP_FRAME_H) / 2;
 
+const nativeEncoding = new WeakMap<object, [number, number, number]>();
+
 function applyQualityNow() {
     const engine = MediaEngineStore?.getMediaEngine?.();
     if (!engine?.eachConnection) return false;
     let applied = false;
     engine.eachConnection((conn: any) => {
         if (conn.context === "stream" && conn.hasDesktopSource?.() && conn.setDesktopEncodingOptions) {
-            const w = parse(settings.store.resolution) ?? 1080;
-            const h = Math.round(w * 16 / 9);
-            const f = parse(settings.store.fps) ?? 60;
-            conn.setDesktopEncodingOptions(h, w, f);
+            const original = nativeEncoding.get(conn);
+            if (!original) return;
+            conn.setDesktopEncodingOptions(...original);
             applied = true;
         }
     });
@@ -468,41 +469,38 @@ export default definePlugin({
     getActualWidth() { const h = this.getActualResolution(); return h ? Math.round(h * 16 / 9) : undefined; },
     getActualBitrate() { const v = settings.store.active ? parse(settings.store.bitrate) : undefined; return v ? v * 1000 : undefined; },
 
-    getStreamFps() { return this.getActualFps() ?? 60; },
-    getStreamWidth() { return this.getActualWidth() ?? 1920; },
-    getStreamHeight() { return this.getActualResolution() ?? 1080; },
-    getStreamPixelCount() { return this.getStreamWidth() * this.getStreamHeight(); },
-    getStreamBitrateTarget() { return this.getActualBitrate() ?? 8000000; },
-    getStreamBitrateMin() { const br = this.getActualBitrate(); return br ? Math.round(br * 0.5) : 3500000; },
-    getStreamBitrateMax() { return this.getStreamBitrateTarget(); },
+    captureOptions(connection: object, width: number, height: number, fps: number) {
+        nativeEncoding.set(connection, [width, height, fps]);
+        return [this.getActualWidth() ?? width, this.getActualResolution() ?? height, this.getActualFps() ?? fps];
+    },
 
-    normalizeGoLiveQuality(quality: any) {
+    normalizeGoLiveQuality(quality: { capture?: { width?: number; height?: number; framerate?: number }; encode?: { width?: number; height?: number; framerate?: number; pixelCount?: number }; bitrateTarget?: number }) {
         if (!this.getActualFps() && !this.getActualResolution() && !this.getActualBitrate()) return quality;
-        const w = this.getStreamWidth(), h = this.getStreamHeight(), f = this.getStreamFps();
+        const width = this.getActualWidth(), height = this.getActualResolution(), fps = this.getActualFps();
         return {
             ...quality,
-            bitrateTarget: this.getActualBitrate() ?? quality?.bitrateTarget,
-            capture: { ...quality?.capture, width: w, height: h, framerate: f },
-            encode: { ...quality?.encode, width: w, height: h, framerate: f, pixelCount: w * h },
+            bitrateTarget: this.getActualBitrate() ?? quality.bitrateTarget,
+            capture: { ...quality.capture, ...(width && height ? { width, height } : {}), ...(fps ? { framerate: fps } : {}) },
+            encode: { ...quality.encode },
         };
     },
 
     coerceResolution(value: any) {
         if (!this.getActualResolution() || typeof value !== "object" || value == null) return value;
         const next = { ...value };
-        if ((next.width ?? 0) <= 0) next.width = this.getStreamWidth();
-        if ((next.height ?? 0) <= 0) next.height = this.getStreamHeight();
+        if ((next.width ?? 0) <= 0) next.width = this.getActualWidth();
+        if ((next.height ?? 0) <= 0) next.height = this.getActualResolution();
         return next;
     },
 
     coerceFrameRate(value: any) {
         if (!this.getActualFps()) return value;
-        return (typeof value === "number" && value > 0) ? value : this.getStreamFps();
+        return (typeof value === "number" && value > 0) ? value : this.getActualFps();
     },
 
     makeSelfResolution(settingValue: any) {
         if (!this.getActualResolution()) return { height: settingValue ?? 1080, width: 0, type: 0 };
-        return { height: this.getStreamHeight(), width: this.getStreamWidth(), type: 0 };
+        return { height: this.getActualResolution(), width: this.getActualWidth(), type: 0 };
     },
 
     getDisplayResolution(value: any) {
@@ -519,17 +517,6 @@ export default definePlugin({
 
     spoofFpsVal(real: number) { return this.spoofFps ?? real; },
 
-    patchStreamParams(params: any) {
-        const res = this.spoofRes, fps = this.spoofFps;
-        if (!res && !fps) return params;
-        if (!Array.isArray(params)) return params;
-        for (const p of params) {
-            if (res && p.maxResolution) p.maxResolution = { ...p.maxResolution, width: Math.round(res * 16 / 9), height: res };
-            if (fps) p.maxFrameRate = fps;
-        }
-        return params;
-    },
-
     preview(input: string) {
         if (!settings.store.streamPreview) return input;
         const custom = settings.store.fakePreview?.trim();
@@ -541,35 +528,7 @@ export default definePlugin({
             find: "setDesktopEncodingOptions(",
             replacement: {
                 match: /setDesktopEncodingOptions\((\i),(\i),(\i)\)\{/,
-                replace: "setDesktopEncodingOptions($1,$2,$3){if(this.destroyed)return;$1=$self.getStreamWidth();$2=$self.getStreamHeight();$3=$self.getStreamFps();",
-            }
-        },
-        {
-            find: "captureVideoFrameRate=n.capture.framerate",
-            replacement: {
-                match: /remoteSinkWantsMaxFramerate=\i\.encode\.framerate/,
-                replace: "remoteSinkWantsMaxFramerate=$self.getStreamFps()",
-            }
-        },
-        {
-            find: "updateRemoteWantsFramerate(){",
-            replacement: {
-                match: /updateRemoteWantsFramerate\(\)\{/,
-                replace: "$&this.connection.remoteSinkWantsMaxFramerate=$self.getStreamFps(),",
-            }
-        },
-        {
-            find: "setSDP(e){}setRemoteVideoSinkWants(",
-            replacement: {
-                match: /setRemoteVideoSinkWants\((\i)\)\{.{0,80}updateVideoQuality\((\i)\.(\i)\)\}/,
-                replace: "setRemoteVideoSinkWants($1){this.remoteVideoSinkWants=$1,this.remoteSinkWantsMaxFramerate=$self.getStreamFps(),this.updateVideoQuality($2.$3)}",
-            }
-        },
-        {
-            find: "videoCapture.width",
-            replacement: {
-                match: /width:this\.options\.videoCapture\.width,height:this\.options\.videoCapture\.height,framerate:this\.options\.videoCapture\.framerate/,
-                replace: "capture:{width:$self.getStreamWidth(),height:$self.getStreamHeight(),framerate:$self.getStreamFps()}",
+                replace: "setDesktopEncodingOptions($1,$2,$3){if(this.destroyed)return;[$1,$2,$3]=$self.captureOptions(this,$1,$2,$3);",
             }
         },
         {
@@ -578,34 +537,6 @@ export default definePlugin({
                 match: /setGoliveQuality\((\i)\)\{/,
                 replace: "setGoliveQuality($1){$1=$self.normalizeGoLiveQuality($1);",
             }
-        },
-        {
-            find: "mediaEngineConnectionId=`WebRTC-",
-            replacement: {
-                match: /maxFrameRate:\i\.capture\?\.framerate,maxResolution:\{type:(\i)\.(\i)\.FIXED[^}]{0,80}\}/,
-                replace: "maxFrameRate:$self.getStreamFps(),maxResolution:{type:$1.$2.FIXED,width:$self.getStreamWidth(),height:$self.getStreamHeight()}",
-            }
-        },
-        {
-            find: ".encodingVideoMinBitRate=",
-            replacement: [
-                {
-                    match: /(\i)\.remoteSinkWantsPixelCount=\i\.encode\.pixelCount/,
-                    replace: "$1.remoteSinkWantsPixelCount=$self.getStreamPixelCount()",
-                },
-                {
-                    match: /null!=\i\.bitrateTarget\?(\i)\.encodingVideoBitRate=\i\.bitrateTarget:\1\.encodingVideoBitRate=\i\.bitrateMax/,
-                    replace: "$1.encodingVideoBitRate=$self.getStreamBitrateTarget()",
-                },
-                {
-                    match: /(\i)\.encodingVideoMinBitRate=\i\.bitrateMin/,
-                    replace: "$1.encodingVideoMinBitRate=$self.getStreamBitrateMin()",
-                },
-                {
-                    match: /(\i)\.encodingVideoMaxBitRate=\i\.bitrateMax/,
-                    replace: "$1.encodingVideoMaxBitRate=$self.getStreamBitrateMax()",
-                },
-            ],
         },
         {
             find: "canStreamQuality:function",
@@ -625,7 +556,7 @@ export default definePlugin({
             find: "\"useMaxQuality\"",
             replacement: {
                 match: /maxFrameRate:(\i)\.fps,maxResolution:\(0,\i\.\i\)\("useMaxQuality",\i,\{height:\1\.resolution[^}]{0,80}\},\1\.fps\)/,
-                replace: "maxFrameRate:$self.getStreamFps(),maxResolution:$self.makeSelfResolution($1.resolution)",
+                replace: "maxFrameRate:$self.getActualFps()??$1.fps,maxResolution:$self.makeSelfResolution($1.resolution)",
             }
         },
         {
@@ -645,10 +576,6 @@ export default definePlugin({
         {
             find: "VideoSourceQualityChanged,this.guildId",
             replacement: [
-                {
-                    match: /this\.sendVideo\((\i)\?\?0,(\i)\?\?0,(\i)\?\?0,(\i)\)/,
-                    replace: "this.sendVideo($1??0,$2??0,$3??0,$self.patchStreamParams($4))",
-                },
                 {
                     match: /(\i)\.maxResolution,(\i)\.maxFrameRate,this\.context\)/,
                     replace: "$self.spoofQuality($1.maxResolution),$self.spoofFpsVal($2.maxFrameRate),this.context)",
