@@ -44,8 +44,9 @@ export default definePlugin({
 
     start() {
         setOpener(openPackages);
-        void loadPackages();
+        const loading = loadPackages();
         startChecks();
+        return loading;
     },
     stop() { stopChecks(); },
 });

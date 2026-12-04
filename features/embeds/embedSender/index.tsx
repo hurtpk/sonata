@@ -2414,12 +2414,16 @@ async function sendScheduled(item: Scheduled, manual = false): Promise<boolean> 
 
 let schedTimer: ReturnType<typeof setInterval> | undefined;
 let schedBusy = false;
+let schedFirst: ReturnType<typeof setTimeout> | undefined;
+let schedGeneration = 0;
 async function schedTick() {
     if (schedBusy) return;
     schedBusy = true;
+    const generation = schedGeneration;
     try {
         const now = Date.now();
         for (const item of loadScheduled(settings.store.scheduledJson)) {
+            if (generation !== schedGeneration) return;
             if (item.at > now) continue;
             // A repeat missed by more than an hour (Discord was closed) skips to its next time instead of firing late.
             if (item.repeat !== "once" && now - item.at > 3600_000) {
@@ -2466,10 +2470,13 @@ const plugin = definePlugin({
     openWithMessage,
 
     start() {
+        schedGeneration++;
         schedTimer = setInterval(schedTick, 20_000);
-        setTimeout(schedTick, 5000);
+        schedFirst = setTimeout(schedTick, 5000);
     },
     stop() {
+        schedGeneration++;
+        clearTimeout(schedFirst);
         clearInterval(schedTimer);
     },
 

@@ -161,6 +161,8 @@ let host: HTMLDivElement | null = null;
 let root: { render(n: React.ReactNode): void; unmount(): void; } | null = null;
 const Safe = ErrorBoundary.wrap(SplitPanel, { noop: true });
 
+let startupGeneration = 0;
+
 export default definePlugin({
     name: "SplitView",
     description: "Open a second channel or DM in a panel on the right — read it live and reply from there while you use the main chat. Right-click a channel or DM → \"Open in Split View\"; drag its edge to resize.",
@@ -174,7 +176,10 @@ export default definePlugin({
     },
 
     async start() {
-        state = { channelId: null, width: 400, ...(await DataStore.get(KEY)) };
+        const started = ++startupGeneration;
+        const saved = await DataStore.get(KEY);
+        if (started !== startupGeneration) return;
+        state = { channelId: null, width: 400, ...saved };
         host = document.createElement("div");
         host.id = "vc-split-host";
         document.body.appendChild(host);
@@ -184,6 +189,7 @@ export default definePlugin({
     },
 
     stop() {
+        startupGeneration++;
         root?.unmount();
         root = null;
         host?.remove();

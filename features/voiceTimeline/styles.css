@@ -461,3 +461,5 @@
 .vc-vtl-recap-bar { height: 4px; border-radius: calc(4px * var(--sw-r, 1)); background: var(--sw-chip, hsl(0 0% 100% / 0.07)); overflow: hidden; }
 .vc-vtl-recap-bar i { display: block; height: 100%; border-radius: calc(4px * var(--sw-r, 1)); background: var(--sw-accent-fill, var(--tl-accent)); }
 .vc-vtl-recap-ms { flex: none; font-size: 12.5px; font-weight: 700; color: var(--text-default, var(--text-normal)); font-variant-numeric: tabular-nums; }
+
+.vc-vtl-people > *, .vc-vtl-events > * { flex-shrink: 0; }

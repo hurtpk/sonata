@@ -9,7 +9,7 @@
 // and the switches, counters and choices those use.
 
 import { classes } from "@utils/misc";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { SonataLabel } from "../../utilities/icons";
 
@@ -18,7 +18,7 @@ import { SonataLabel } from "../../utilities/icons";
 /** A list on the left and the picked item's details on the right. Put it in a `flush` Window. */
 export function Split({ list, children, listWidth }: { list: ReactNode; children: ReactNode; listWidth?: number; }) {
     return (
-        <div className="vc-sw-split" style={listWidth ? { gridTemplateColumns: `${listWidth}px minmax(0, 1fr)` } : undefined}>
+        <div className="vc-sw-split" style={listWidth ? { "--sw-list-width": `${listWidth}px` } as CSSProperties : undefined}>
             <div className="vc-sw-split-list">{list}</div>
             <div className="vc-sw-split-detail">{children}</div>
         </div>
@@ -115,11 +115,11 @@ export function Stepper({ value, onChange, min = 0, max = Infinity, step = 1, la
     );
 }
 
-export function Choice<T extends string | number | boolean>({ value, options, onChange }: { value: T; options: readonly (readonly [T, ReactNode])[]; onChange(v: T): void; }) {
+export function Choice<T extends string | number | boolean>({ value, options, onChange, disabled }: { value: T; options: readonly (readonly [T, ReactNode])[]; onChange(v: T): void; disabled?: boolean; }) {
     return (
-        <div className="vc-sw-choice" role="radiogroup">
+        <div className="vc-sw-choice" role="radiogroup" aria-disabled={disabled}>
             {options.map(([id, label]) => (
-                <button key={String(id)} type="button" role="radio" aria-checked={value === id} className={classes(value === id && "vc-sw-choice-on")} onClick={() => onChange(id)}>{typeof label === "string" ? <SonataLabel label={label} /> : label}</button>
+                <button key={String(id)} type="button" role="radio" disabled={disabled} aria-checked={value === id} className={classes(value === id && "vc-sw-choice-on")} onClick={() => onChange(id)}>{typeof label === "string" ? <SonataLabel label={label} /> : label}</button>
             ))}
         </div>
     );

@@ -96,15 +96,20 @@ let cancelRefresh: (() => void) | undefined;
 let episodeTimer: ReturnType<typeof setInterval> | undefined;
 export function startChecks() {
     stopChecks();
-    void loadShows();
+    void loadShows().then(() => { if (episodeTimer) tellAboutNew(); });
     cancelRefresh = scheduleBackgroundCheck(() => void refresh(), 6 * HOUR, 12 * HOUR, 45_000);
-    episodeTimer = setInterval(tellAboutNew, 2 * 60_000);
+    episodeTimer = setInterval(tellAboutNew, 30_000);
+    document.addEventListener("visibilitychange", onWake);
+    window.addEventListener("focus", onWake);
 }
+const onWake = () => { if (!document.hidden && episodeTimer) tellAboutNew(); };
 export function stopChecks() {
     cancelRefresh?.();
     cancelRefresh = undefined;
     clearInterval(episodeTimer);
     episodeTimer = undefined;
+    document.removeEventListener("visibilitychange", onWake);
+    window.removeEventListener("focus", onWake);
 }
 
 /* ── Times ── */

@@ -66,6 +66,6 @@ export default definePlugin({
     contextMenus: { "channel-context": channelMenu, "thread-context": channelMenu, "gdm-context": channelMenu, "guild-context": guildMenu, "guild-header-popout": guildMenu },
 
     start() {
-        void loadNotes();
+        return loadNotes();
     },
 });

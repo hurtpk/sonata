@@ -238,3 +238,5 @@
 .vc-sw-split-list.vc-ts-side .vc-ts-list { max-height: none; overflow: visible; padding-right: 0; }
 .vc-sw-split-detail.vc-ts-main { gap: 12px; }
 .vc-ts-main .vc-ts-pane { min-height: 0; }
+
+.vc-ts-list > * { flex-shrink: 0; }

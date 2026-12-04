@@ -88,3 +88,5 @@
 .vc-steal-row:hover { border-color: color-mix(in srgb, var(--tl-accent) 40%, transparent); transform: translateY(-1px); }
 .vc-steal-icon { width: 42px; height: 42px; border-radius: calc(14px * var(--sw-r, 1)); }
 .vc-steal-done { padding: 4px 10px; border-radius: 8px; background: hsl(145 63% 42% / 0.16); }
+
+.vc-steal-list > * { flex-shrink: 0; }

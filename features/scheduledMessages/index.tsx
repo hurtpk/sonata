@@ -25,6 +25,8 @@ const settings = defineFeatureSettings("scheduledMessages", {
     },
 });
 
+let generation = 0;
+
 // Right-click the chat box → "Schedule message…" for the channel you're in.
 const chatInputMenu: NavContextMenuPatchCallback = children => {
     children.push(
@@ -57,11 +59,14 @@ export default definePlugin({
     },
 
     async start() {
+        const started = ++generation;
         await loadQueue();
+        if (started !== generation) return;
         startScheduler();
     },
 
     stop() {
+        generation++;
         stopScheduler();
     },
 });

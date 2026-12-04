@@ -19,6 +19,17 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
     {
+        version: "2026.12.04",
+        date: "December 4, 2026",
+        title: "Reminder and feature fixes",
+        items: [
+            { icon: "bell", text: "Birthday, calendar and streak reminders check when saved or changed, at their scheduled time, and when Discord wakes. Already delivered reminders do not repeat." },
+            { icon: "wrench", text: "Fixed clipped Chat Effects controls and shrinking lists across feature windows. Settings and split panels adapt to narrow windows, and reset or disabled settings display correctly." },
+            { icon: "shield", text: "Disabled features no longer finish starting in the background. Startup failures appear in Sonata Insights, and stopped timers and message batches stay stopped." },
+            { icon: "music", text: "Updated Same Voice Label for Discord's streaming status change while preserving the streaming label." },
+        ],
+    },
+    {
         version: "2026.11.25",
         date: "November 25, 2026",
         title: "Discord compatibility",

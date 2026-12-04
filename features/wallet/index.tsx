@@ -126,6 +126,8 @@ function ChatButton(props: any) {
 }
 const WalletButton: ChatBarButtonFactory = props => <ChatButton {...props} />;
 
+let startupGeneration = 0;
+
 export default definePlugin({
     name: "Wallet",
     description: "Keep your PayPal, Cash App, Venmo, Zelle, crypto addresses (Bitcoin, Ethereum, Solana, Litecoin, USDT, USDC) and Roblox in one place — hidden until you show them, one click to copy, QR codes, and ;paypal or ;btc in chat. Addresses are checked for typos, and it warns you if one gets swapped. Kept only on this computer.",
@@ -151,7 +153,9 @@ export default definePlugin({
     },
 
     async start() {
+        const started = ++startupGeneration;
         await loadWallet();
+        if (started !== startupGeneration) return;
         document.addEventListener("paste", onPaste, true);
         applyAlerts();
         applyQr();
@@ -159,6 +163,7 @@ export default definePlugin({
     },
 
     stop() {
+        startupGeneration++;
         document.removeEventListener("paste", onPaste, true);
         stopAlerts();
     },

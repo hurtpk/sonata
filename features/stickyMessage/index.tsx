@@ -212,6 +212,8 @@ function StickyPanel({ modalProps }: { modalProps: import("@vencord/discord-type
     </Window>;
 }
 
+let startupGeneration = 0;
+
 export default definePlugin({
     name: "StickyMessage",
     description: "Right-click any message → \"Stick to bottom\" to keep it just above the chat box in that channel while you scroll — for instructions, a recipe or game rules. One per channel, only for you.",
@@ -222,7 +224,10 @@ export default definePlugin({
     contextMenus: { message: messageMenu },
 
     async start() {
-        stickies = (await DataStore.get(KEY)) ?? {};
+        const started = ++startupGeneration;
+        const saved = await DataStore.get(KEY);
+        if (started !== startupGeneration) return;
+        stickies = saved ?? {};
         sweep();
         host = document.createElement("div");
         host.id = "vc-sticky-host";
@@ -232,6 +237,7 @@ export default definePlugin({
     },
 
     stop() {
+        startupGeneration++;
         root?.unmount();
         root = null;
         host?.remove();

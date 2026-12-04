@@ -132,3 +132,5 @@
 .vc-fconv-rename-arrow { color: color-mix(in srgb, var(--tl-accent) 70%, #fff); }
 .vc-fconv-rename-new { color: #fff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vc-fconv-rename-same .vc-fconv-rename-new { color: var(--text-muted); font-weight: 400; }
+
+.vc-fconv-files > *, .vc-fconv-rename-list > * { flex-shrink: 0; }

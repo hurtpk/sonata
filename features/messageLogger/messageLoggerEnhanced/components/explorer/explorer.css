@@ -298,3 +298,5 @@
 .vc-mlx-watch { opacity: 0.45; }
 .vc-mlx-prow:hover .vc-mlx-watch { opacity: 0.8; }
 .vc-mlx-watch-on, .vc-mlx-prow:hover .vc-mlx-watch-on { opacity: 1; background: hsl(235 86% 65% / 0.22); }
+
+.vc-mlx-side-scroll > * { flex-shrink: 0; }

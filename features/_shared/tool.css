@@ -295,3 +295,5 @@
 .vc-tool-hero-num span { margin-top: 3px; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
 
 /* Scroll bars: see window.css (one thin style for all of Sonata). */
+
+.vc-tool-list > * { flex-shrink: 0; }

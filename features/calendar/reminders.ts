@@ -19,14 +19,17 @@ export interface Reminder {
 const KEY = "Opticord_calendarReminders";
 
 let reminders: Reminder[] = [];
+let loaded: Promise<void> | undefined;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(l => l());
 const save = () => DataStore.set(KEY, reminders).catch(() => { });
 
-export async function loadReminders() {
-    reminders = (await DataStore.get<Reminder[]>(KEY).catch(() => undefined)) ?? [];
+export const loadReminders = () => loaded ??= DataStore.get<Reminder[]>(KEY).catch(() => undefined).then(value => {
+    reminders = value ?? [];
     emit();
-}
+});
+
+export const onRemindersChange = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 
 export const getReminders = () => reminders;
 

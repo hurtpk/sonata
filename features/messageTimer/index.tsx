@@ -210,6 +210,7 @@ async function processExpiredDeletions(isLaunch = false) {
 }
 
 let queueInterval: ReturnType<typeof setInterval> | null = null;
+let startupTimer: ReturnType<typeof setTimeout> | undefined;
 
 function clearQueue() {
     scheduledTimers.forEach(t => clearTimeout(t));
@@ -450,10 +451,11 @@ export default definePlugin({
     start() {
         FluxDispatcher.subscribe("MESSAGE_CREATE", onMessageCreate);
         document.addEventListener("keydown", handleKeybind, true);
-        setTimeout(() => processExpiredDeletions(true), 3000);
+        startupTimer = setTimeout(() => processExpiredDeletions(true), 3000);
         queueInterval = setInterval(() => processExpiredDeletions(false), PERIODIC_INTERVAL_MS);
     },
     stop() {
+        clearTimeout(startupTimer);
         FluxDispatcher.unsubscribe("MESSAGE_CREATE", onMessageCreate);
         document.removeEventListener("keydown", handleKeybind, true);
         if (queueInterval) {

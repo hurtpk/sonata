@@ -64,3 +64,5 @@
 .vc-ttt-post-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 13px; color: var(--text-muted); }
 .vc-ttt-post-stats b { color: var(--text-default, var(--text-normal)); font-variant-numeric: tabular-nums; margin-right: 4px; }
 .vc-ttt-post-checked { font-size: 11px; }
+
+.vc-ttt-posts > * { flex-shrink: 0; }

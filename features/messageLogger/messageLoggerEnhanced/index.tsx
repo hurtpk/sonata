@@ -276,6 +276,8 @@ async function processMessageFetch(response: FetchMessagesResponse) {
     }
 }
 
+let startupGeneration = 0;
+
 export default definePlugin({
     name: "MessageLoggerEnhanced",
     authors: [Devs.Aria, EquicordDevs.keircn],
@@ -397,6 +399,7 @@ export default definePlugin({
     },
 
     async start() {
+        const started = ++startupGeneration;
         // Before anything is awaited, so Sonata puts these in its right-click submenu.
         setupContextMenuPatches();
 
@@ -433,6 +436,7 @@ export default definePlugin({
         }
 
         const { imageCacheDir, logsDir, attachmentFileExtensions } = await Native.getSettings();
+        if (started !== startupGeneration) return;
         settings.store.imageCacheDir = imageCacheDir;
         settings.store.logsDir = logsDir;
         settings.store.attachmentFileExtensions = attachmentFileExtensions ?? "none";
@@ -445,6 +449,7 @@ export default definePlugin({
     },
 
     stop() {
+        startupGeneration++;
         clearTimeout(autoCleanupTimer);
         removeContextMenuBindings();
         MessageStore.getMessage = this.oldGetMessage;

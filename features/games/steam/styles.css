@@ -372,3 +372,5 @@ button.vc-steam-hit-text, button.vc-steam-recent-text { flex: 1; display: flex; 
 .vc-steam-gp-dlc-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .vc-steam-gp-dlc-text b { font-size: 13px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vc-steam-gp-dlc-text small { font-size: 12px; color: var(--text-muted); }
+
+.vc-steam-hits > *, .vc-steam-feed > *, .vc-steam-reader-list > *, .vc-steam-friends > *, .vc-steam-gp-ach-grid > *, .vc-steam-gp-dlc > * { flex-shrink: 0; }

@@ -11,7 +11,7 @@
 
 import { OptionComponentMap } from "@components/settings/tabs/plugins/components";
 import { DefinedSettings, OptionType, PluginSettingDef } from "@utils/types";
-import { useState } from "@webpack/common";
+import { useEffect, useState } from "@webpack/common";
 
 import { Choice, FormRow, Toggle } from "./WindowParts";
 
@@ -39,6 +39,7 @@ const isDisabled = (def: PluginSettingDef, settings: DefinedSettings) =>
 function TextOption({ def, value, label, disabled, onChange }: { def: PluginSettingDef; value: any; label: string; disabled: boolean; onChange(v: any): void; }) {
     const isNum = def.type === OptionType.NUMBER;
     const [draft, setDraft] = useState(String(value ?? ""));
+    useEffect(() => setDraft(String(value ?? "")), [value]);
     return (
         <input className="vc-tool-input" type={isNum ? "number" : "text"} disabled={disabled} aria-label={label}
             placeholder={(def as { placeholder?: string; }).placeholder} value={draft}
@@ -79,7 +80,7 @@ export function OptionRow({ id, def, store, settings, onChange, onClose }: Optio
             return (
                 <FormRow label={label} help={help}>
                     {short
-                        ? <Choice value={current} options={opts.map(o => [o.value, o.label] as const)} onChange={set} />
+                        ? <Choice value={current} options={opts.map(o => [o.value, o.label] as const)} disabled={disabled} onChange={set} />
                         : (
                             <select className="vc-tool-select" disabled={disabled} value={String(current)} aria-label={label}
                                 onChange={e => { const o = opts.find(x => String(x.value) === e.currentTarget.value); if (o) set(o.value); }}>
@@ -94,7 +95,7 @@ export function OptionRow({ id, def, store, settings, onChange, onClose }: Optio
             const { markers } = def;
             const v = typeof value === "number" ? value : def.default;
             if (def.stickToMarkers !== false && markers.length <= 6)
-                return <FormRow label={label} help={help}><Choice value={v} options={markers.map(m => [m, String(m)] as const)} onChange={set} /></FormRow>;
+                return <FormRow label={label} help={help}><Choice value={v} options={markers.map(m => [m, String(m)] as const)} disabled={disabled} onChange={set} /></FormRow>;
             const min = markers[0], max = markers[markers.length - 1];
             const step = def.stickToMarkers === false ? (max - min) / 100 : undefined;
             return (

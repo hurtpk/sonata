@@ -554,3 +554,5 @@
 .vc-rbx-tool-head small { font-size: 12.5px; color: var(--text-muted); }
 
 @media (max-width: 760px) { .vc-rbx-subnav { grid-template-columns: 1fr; } .vc-rbx-nav-btn { padding: 0 6px; font-size: 13px; } }
+
+.vc-rbx-shop-list > *, .vc-rbx-side-list > *, .vc-rbx-tr-hits > * { flex-shrink: 0; }

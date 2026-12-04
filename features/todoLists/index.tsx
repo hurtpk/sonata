@@ -61,5 +61,5 @@ export default definePlugin({
     contextMenus: { message: messageMenu },
     chatBarButton: { icon: TodoIcon, render: TodoButton },
 
-    start() { void loadTodos(); },
+    start() { return loadTodos(); },
 });

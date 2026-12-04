@@ -101,3 +101,5 @@
 
 @container (max-width: 560px) { .vc-whp-columns { grid-template-columns: minmax(0, 1fr); } }
 .vc-whp-wrap { container-type: inline-size; }
+
+.vc-whp-list > *, .vc-whp-hooks > * { flex-shrink: 0; }

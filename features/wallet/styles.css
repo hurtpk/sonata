@@ -237,3 +237,5 @@
 .vc-wallet-owe-pay .vc-tool-input { width: 80px; }
 .vc-wallet-owe-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
 .vc-wallet-owe-toggle input { accent-color: var(--tl-accent); }
+
+.vc-wallet-owe-menu > * { flex-shrink: 0; }

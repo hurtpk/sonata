@@ -44,6 +44,8 @@ export const settings = defineFeatureSettings("brokenPatchFinder", {
 bindCulpritStore(() => settings.store.culpritJson ?? "", v => { settings.store.culpritJson = v; });
 
 let timer: ReturnType<typeof setTimeout> | undefined;
+let culpritTimer: ReturnType<typeof setTimeout> | undefined;
+let generation = 0;
 
 export default definePlugin({
     name: "SonataInsights",
@@ -58,11 +60,13 @@ export default definePlugin({
     },
 
     start() {
+        const started = ++generation;
         // Find the culprit asks its question soon after each reload.
-        setTimeout(showCulpritBanner, 2500);
+        culpritTimer = setTimeout(showCulpritBanner, 2500);
         // Give Discord a moment to finish loading first.
         timer = setTimeout(async () => {
             await runLayoutCheck().catch(() => { });
+            if (started !== generation) return;
             if (!settings.store.notify) return;
             const s = summary();
             const parts = [
@@ -81,6 +85,8 @@ export default definePlugin({
     },
 
     stop() {
+        generation++;
+        clearTimeout(culpritTimer);
         hideCulpritBanner();
         clearTimeout(timer);
     },

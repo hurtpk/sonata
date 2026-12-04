@@ -60,6 +60,6 @@ export default definePlugin({
     contextMenus: { message: messageMenu },
 
     start() {
-        void loadItems();
+        return loadItems();
     },
 });

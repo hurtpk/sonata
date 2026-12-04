@@ -317,3 +317,5 @@
 @media (prefers-reduced-motion: reduce) {
     .vc-purger-progress-live::after, .vc-purger-go-sure { animation: none; }
 }
+
+.vc-purger-people-list > *, .vc-purger-breakdown-list > *, .vc-purger-feed > * { flex-shrink: 0; }

@@ -12,13 +12,16 @@ import type { Birthday } from "./dates";
 const KEY = "Opticord_birthdays";
 
 let birthdays: Record<string, Birthday> = {};
+let loaded: Promise<void> | undefined;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(l => l());
 
-export async function loadBirthdays() {
-    birthdays = (await DataStore.get<Record<string, Birthday>>(KEY).catch(() => undefined)) ?? {};
+export const loadBirthdays = () => loaded ??= DataStore.get<Record<string, Birthday>>(KEY).catch(() => undefined).then(value => {
+    birthdays = value ?? {};
     emit();
-}
+});
+
+export const onBirthdaysChange = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 
 const save = () => DataStore.set(KEY, birthdays).catch(() => { });
 

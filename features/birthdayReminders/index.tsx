@@ -17,7 +17,7 @@ import { defineFeatureSettings } from "../../featureSettings";
 import { playEffect } from "../_shared/effects";
 import { colorOf, daysUntil, dueReminders, formatDate, nextOccurrence, turning } from "./dates";
 import { avatarUrl, openBirthdays } from "./Panel";
-import { allBirthdays, getBirthday, loadBirthdays, patchBirthday, useBirthdays } from "./store";
+import { allBirthdays, getBirthday, loadBirthdays, onBirthdaysChange, patchBirthday, useBirthdays } from "./store";
 import { SonataGlyph } from "../../utilities/icons";
 
 export const settings = defineFeatureSettings("birthdayReminders", {
@@ -27,11 +27,13 @@ export const settings = defineFeatureSettings("birthdayReminders", {
         markers: [6, 8, 9, 10, 12, 15, 18, 21],
         default: 9,
         stickToMarkers: true,
+        onChange: () => scheduleCheck(),
     },
     remindDayBefore: {
         type: OptionType.BOOLEAN,
         description: "Also remind me the day before",
         default: true,
+        onChange: () => scheduleCheck(),
     },
     onProfiles: {
         type: OptionType.BOOLEAN,
@@ -112,7 +114,22 @@ function ProfileCountdown({ userId, isSideBar }: { userId: string; isSideBar: bo
     );
 }
 
-let timer: ReturnType<typeof setInterval> | undefined;
+let timer: ReturnType<typeof setTimeout> | undefined;
+let unsubscribe: (() => void) | undefined;
+let generation = 0, active = false, checking = false;
+
+function scheduleCheck() {
+    if (!active || checking) return;
+    checking = true;
+    try { checkReminders(); } finally { checking = false; }
+    clearTimeout(timer);
+    const now = new Date(), next = new Date(now);
+    next.setHours(settings.store.remindHour, 0, 0, 0);
+    if (next <= now) next.setDate(next.getDate() + 1);
+    timer = setTimeout(scheduleCheck, next.getTime() - now.getTime());
+}
+
+const onWake = () => { if (!document.hidden) scheduleCheck(); };
 
 export default definePlugin({
     name: "BirthdayReminders",
@@ -125,12 +142,24 @@ export default definePlugin({
     renderProfileSection: { render: (props: { userId: string; isSideBar: boolean; }) => <ProfileCountdown {...props} />, priority: 5 },
 
     async start() {
+        const started = ++generation;
         await loadBirthdays();
-        setTimeout(checkReminders, 5_000);
-        timer = setInterval(checkReminders, 10 * 60_000);
+        if (started !== generation) return;
+        active = true;
+        unsubscribe = onBirthdaysChange(scheduleCheck);
+        document.addEventListener("visibilitychange", onWake);
+        window.addEventListener("focus", onWake);
+        scheduleCheck();
     },
 
     stop() {
-        clearInterval(timer);
+        generation++;
+        active = false;
+        clearTimeout(timer);
+        timer = undefined;
+        unsubscribe?.();
+        unsubscribe = undefined;
+        document.removeEventListener("visibilitychange", onWake);
+        window.removeEventListener("focus", onWake);
     },
 });

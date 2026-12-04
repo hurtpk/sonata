@@ -75,6 +75,8 @@ const messageMenu: NavContextMenuPatchCallback = (children, { message }: any) =>
         }} />));
 };
 
+let startupGeneration = 0;
+
 export default definePlugin({
     name: "TikTokTracker",
     description: "Watch your creators' TikTok accounts — and their Roblox — and see how many followers, likes and videos they've gained since you started, plus the current likes on each post and when it went up. Checks their public profile pages while Discord is open.",
@@ -86,11 +88,14 @@ export default definePlugin({
     contextMenus: { message: messageMenu },
 
     async start() {
+        const started = ++startupGeneration;
         syncOpts();
         await loadAccounts();
+        if (started !== startupGeneration) return;
         startSchedule();
     },
     stop() {
+        startupGeneration++;
         stopSchedule();
     },
 });

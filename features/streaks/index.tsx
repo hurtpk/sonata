@@ -47,11 +47,13 @@ export const settings = defineFeatureSettings("streaks", {
             { label: "10 pm", value: 22 },
             { label: "Never", value: 99 },
         ],
+        onChange: () => scheduleReminders(),
     },
     remind: {
         type: OptionType.BOOLEAN,
         description: "Send me a reminder when a streak is about to end and I haven't messaged yet",
         default: true,
+        onChange: () => scheduleReminders(),
     },
     lastReminded: {
         type: OptionType.STRING,
@@ -95,7 +97,23 @@ const Badge = ErrorBoundary.wrap(({ channelId }: { channelId: string; }) => {
     );
 }, { noop: true });
 
-let reminderTimer: ReturnType<typeof setInterval> | null = null;
+let reminderTimer: ReturnType<typeof setTimeout> | undefined;
+let generation = 0, active = false;
+let unsubscribe: (() => void) | undefined;
+
+function scheduleReminders() {
+    if (!active) return;
+    checkReminders();
+    clearTimeout(reminderTimer);
+    const hour = Number(settings.store.warnHour);
+    if (!settings.store.remind || hour > 23) return;
+    const now = new Date(), next = new Date(now);
+    next.setHours(hour, 0, 0, 0);
+    if (next <= now) next.setDate(next.getDate() + 1);
+    reminderTimer = setTimeout(scheduleReminders, next.getTime() - now.getTime());
+}
+
+const onWake = () => { if (!document.hidden) scheduleReminders(); };
 
 function checkReminders() {
     if (!settings.store.remind || !atRiskNow()) return;
@@ -147,13 +165,24 @@ export default definePlugin({
     },
 
     async start() {
+        const started = ++generation;
         await loadStreaks();
-        reminderTimer = setInterval(checkReminders, 5 * 60 * 1000);
-        setTimeout(checkReminders, 20_000);
+        if (started !== generation) return;
+        active = true;
+        unsubscribe = onStreaksChange(scheduleReminders);
+        document.addEventListener("visibilitychange", onWake);
+        window.addEventListener("focus", onWake);
+        scheduleReminders();
     },
 
     stop() {
-        if (reminderTimer) clearInterval(reminderTimer);
-        reminderTimer = null;
+        generation++;
+        active = false;
+        clearTimeout(reminderTimer);
+        reminderTimer = undefined;
+        unsubscribe?.();
+        unsubscribe = undefined;
+        document.removeEventListener("visibilitychange", onWake);
+        window.removeEventListener("focus", onWake);
     },
 });

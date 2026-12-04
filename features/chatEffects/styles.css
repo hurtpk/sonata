@@ -24,11 +24,8 @@
 .vc-fx-test-result { font-size: 12.5px; color: var(--text-muted); min-height: 16px; }
 
 .vc-fx-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 6px;
-    max-height: 50vh;
-    overflow-y: auto;
     padding-right: 2px;
 }
 
@@ -41,6 +38,7 @@
     border-radius: calc(12px * var(--sw-r, 1));
     border: 1px solid var(--tl-line);
     background: var(--background-surface-high, hsl(0 0% 100% / 0.04));
+    min-width: 0;
 }
 
 .vc-fx-row-off .vc-fx-name, .vc-fx-row-off .vc-fx-icon { opacity: 0.5; }
@@ -66,7 +64,14 @@
 .vc-fx-btn:hover { background: var(--sw-hi, hsl(0 0% 100% / 0.13)); }
 .vc-fx-btn:focus-visible { outline: 2px solid var(--tl-accent); outline-offset: 2px; }
 
-.vc-fx-footer { display: flex; gap: 8px; justify-content: flex-end; }
+.vc-fx-footer { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+.vc-fx-wrap { container-type: inline-size; }
+
+@container (max-width: 620px) {
+    .vc-fx-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .vc-fx-words { grid-column: 1 / -1; grid-row: 2; }
+}
 
 @media (max-width: 640px) {
     .vc-fx-row { grid-template-columns: minmax(0, 1fr) auto; }

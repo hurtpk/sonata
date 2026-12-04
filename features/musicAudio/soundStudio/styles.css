@@ -90,3 +90,5 @@
 
 /* Rows keep their full height and the list scrolls (a clipped row in a height-limited column would otherwise be squeezed). */
 .vc-sstudio-row { flex-shrink: 0; }
+
+.vc-sstudio-list > * { flex-shrink: 0; }

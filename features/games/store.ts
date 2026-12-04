@@ -226,6 +226,7 @@ function every(ms: number, fn: () => Promise<void>, first = 90_000) {
 }
 
 export function startChecks() {
+    stopChecks();
     void loadGames();
     every(4 * HOUR, checkEpic);
     every(4 * HOUR, checkGog);

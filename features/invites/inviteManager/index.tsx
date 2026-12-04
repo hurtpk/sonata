@@ -47,6 +47,8 @@ function addDockButtonOnce() {
     refreshDock();
 }
 
+let startupGeneration = 0;
+
 export default definePlugin({
     name: "InviteManager",
     description: "Every invite you've made across your servers in one list — uses, expiry and a note on who it's for. Copy or revoke any in one click, and spot old never-expiring invites still floating around.",
@@ -74,7 +76,11 @@ export default definePlugin({
     },
 
     async start() {
+        const started = ++startupGeneration;
         await loadInvites();
+        if (started !== startupGeneration) return;
         addDockButtonOnce();
     },
+
+    stop() { startupGeneration++; },
 });

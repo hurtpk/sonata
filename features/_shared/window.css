@@ -223,6 +223,8 @@
 
 .vc-sw-body {
     flex: 1;
+    min-width: 0;
+    container: sonata-content / inline-size;
     min-height: 0;
     overflow-y: auto;
     padding: 16px 18px;
@@ -268,7 +270,7 @@
 
 /* ── List + details ── */
 
-.vc-sw-split { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 0; height: 100%; }
+.vc-sw-split { display: grid; grid-template-columns: var(--sw-list-width, 270px) minmax(0, 1fr); min-height: 0; height: 100%; }
 
 .vc-sw-split-list {
     display: flex;
@@ -366,7 +368,7 @@
 
 .vc-sw-frow {
     display: grid;
-    grid-template-columns: minmax(160px, 250px) minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: 20px;
     align-items: center;
     padding: 11px 16px;
@@ -414,6 +416,7 @@
 .vc-sw-choice > button:hover { color: var(--sw-text); }
 .vc-sw-choice > .vc-sw-choice-on, .vc-sw-choice > .vc-sw-choice-on:hover { background: var(--sw-seg); color: var(--sw-text); font-weight: 600; }
 .vc-sw-choice > button:focus-visible { outline: 2px solid var(--sw-accent); outline-offset: -2px; }
+.vc-sw-choice > button:disabled { opacity: 0.45; cursor: default; }
 
 .vc-sw .vc-tool-wrap { gap: 16px; --tl-fade: transparent; --tl-edge: var(--sw-line2); --tl-soft: var(--sw-card); --tl-hover: var(--sw-hover); --tl-sel: var(--sw-sel); }
 
@@ -579,4 +582,13 @@
     .vc-sw-sided { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
     .vc-sw-side { flex-direction: row; align-items: stretch; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--sw-line); }
     .vc-sw-side > * { flex: 0 0 auto; }
+    .vc-sw-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(100px, 35%) minmax(0, 1fr); }
+    .vc-sw-split-list { border-right: 0; border-bottom: 1px solid var(--sw-line); }
+}
+
+.vc-sw-split-list > *, .vc-sw-split-detail > *, .vc-sw-side > * { flex-shrink: 0; }
+
+@container sonata-content (max-width: 600px) {
+    .vc-sw-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(100px, 35%) minmax(0, 1fr); }
+    .vc-sw-split-list { border-right: 0; border-bottom: 1px solid var(--sw-line); }
 }

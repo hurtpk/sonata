@@ -52,3 +52,5 @@
 .vc-dl-pl-n { width: 24px; flex: none; text-align: right; font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .vc-dl-pl-thumb { width: 52px; height: 30px; flex: none; object-fit: cover; border-radius: calc(6px * var(--sw-r, 1)); display: grid; place-items: center; font-size: 13px; background: var(--sw-card, hsl(0 0% 100% / 0.05)); }
 .vc-dl-pl-title { flex: 1; min-width: 0; font-size: 13px; color: var(--text-default, var(--text-normal)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.vc-dl-pl-list > * { flex-shrink: 0; }

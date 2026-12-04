@@ -18,7 +18,7 @@ import { loadBirthdays } from "../birthdayReminders/store";
 import { isLoaded, loadQueue } from "../scheduledMessages/store";
 import { loadImports } from "./ics";
 import { openCalendar } from "./Panel";
-import { loadReminders, takeDue } from "./reminders";
+import { getReminders, loadReminders, onRemindersChange, takeDue } from "./reminders";
 import type { SourceOptions } from "./sources";
 
 export const settings = defineFeatureSettings("calendar", {
@@ -82,7 +82,20 @@ function checkReminders() {
     }
 }
 
-let timer: ReturnType<typeof setInterval> | undefined;
+let timer: ReturnType<typeof setTimeout> | undefined;
+let unsubscribe: (() => void) | undefined;
+let generation = 0, active = false, checking = false;
+
+function scheduleCheck() {
+    if (!active || checking) return;
+    checking = true;
+    try { checkReminders(); } finally { checking = false; }
+    clearTimeout(timer);
+    const next = Math.min(...getReminders().filter(reminder => !reminder.done).map(reminder => reminder.at));
+    timer = Number.isFinite(next) ? setTimeout(scheduleCheck, Math.max(0, Math.min(next - Date.now(), 2 ** 31 - 1))) : undefined;
+}
+
+const onWake = () => { if (!document.hidden) scheduleCheck(); };
 
 export default definePlugin({
     name: "Calendar",
@@ -93,17 +106,29 @@ export default definePlugin({
     openSettingsModal: open,
 
     async start() {
+        const started = ++generation;
         // The calendar also shows saved birthdays / scheduled messages while those features are off.
         if (!isFeatureRunning("birthdayReminders")) loadBirthdays();
         if (!isLoaded()) loadQueue();
         await loadReminders();
         await loadImports();
-        checkReminders();
-        timer = setInterval(checkReminders, 20_000);
+        if (started !== generation) return;
+        active = true;
+        unsubscribe = onRemindersChange(scheduleCheck);
+        document.addEventListener("visibilitychange", onWake);
+        window.addEventListener("focus", onWake);
+        scheduleCheck();
         addDockButtonOnce();
     },
 
     stop() {
-        clearInterval(timer);
+        generation++;
+        active = false;
+        clearTimeout(timer);
+        timer = undefined;
+        unsubscribe?.();
+        unsubscribe = undefined;
+        document.removeEventListener("visibilitychange", onWake);
+        window.removeEventListener("focus", onWake);
     },
 });

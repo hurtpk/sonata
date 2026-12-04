@@ -37,6 +37,8 @@ let groups = new Map<string, PlaceSnap>();
 let guilds = new Map<string, PlaceSnap>();
 let ready = false;
 let syncing: Promise<void> | null = null;
+let startupTimer: ReturnType<typeof setTimeout> | undefined;
+let generation = 0, active = false;
 const seenSystemMessages = new Set<string>();
 
 // ─── Snapshots of Discord's current state ───
@@ -183,13 +185,16 @@ function record(entries: (LogEntry | null)[]) {
 // ─── Startup: sync state, log what changed while Discord was closed ───
 
 async function syncAndCheck() {
+    if (!active) return;
     const id = me();
     if (!id) return;
     if (syncing) return syncing;
+    const started = generation;
     syncing = (async () => {
         if (!ready) await loadLog(logKey(id));
         await loadSince(id);
         const saved = (await DataStore.get<Snapshot>(snapKey(id)).catch(() => undefined)) ?? await legacySnapshot(id);
+        if (!active || started !== generation) return;
 
         const rels = currentRelationships();
         syncGroups();
@@ -204,13 +209,14 @@ async function syncAndCheck() {
             ];
             // Fill in people who aren't cached anymore (e.g. ex-friends).
             await Promise.all(entries.map(async e => { if (e.user?.username === "unknown") e.user = await fetchedUser(e.user.id); }));
+            if (!active || started !== generation) return;
             record(entries);
         }
 
         seedRelationships(rels);
         ready = true;
         saveSnapshot();
-    })().finally(() => { syncing = null; });
+    })().finally(() => { syncing = null; if (active && started !== generation) void syncAndCheck(); });
     return syncing;
 }
 
@@ -332,12 +338,17 @@ export default definePlugin({
     },
 
     start() {
+        generation++;
+        active = true;
         migrateFromQol();
         // Same delay the original used, so Discord's stores are filled in.
-        setTimeout(syncAndCheck, 5000);
+        startupTimer = setTimeout(syncAndCheck, 5000);
     },
 
     stop() {
+        generation++;
+        active = false;
+        clearTimeout(startupTimer);
         ready = false;
         clearTimeout(saveTimer);
     },

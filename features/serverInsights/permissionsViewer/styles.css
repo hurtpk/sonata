@@ -198,3 +198,5 @@
 .vc-permviewer-rm-text b, .vc-permviewer-rm-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vc-permviewer-rm-text b { font-size: 13px; color: var(--text-default, var(--text-normal)); }
 .vc-permviewer-rm-text span { font-size: 11.5px; color: var(--text-muted); }
+
+.vc-permviewer-modal-list > *, .vc-permviewer-rp-list > * { flex-shrink: 0; }

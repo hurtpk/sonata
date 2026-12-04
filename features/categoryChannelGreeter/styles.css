@@ -106,3 +106,5 @@
 .vc-cg-item, .vc-cg-item-btn { padding: 10px 12px; border-radius: calc(12px * var(--sw-r, 1)); border-color: var(--sw-line, hsl(0 0% 100% / 0.06)); background: var(--sw-card, linear-gradient(135deg, color-mix(in srgb, var(--tl-accent) 8%, transparent), hsl(0 0% 0% / 0.14))); }
 .vc-cg-item-btn:hover { border-color: color-mix(in srgb, var(--tl-accent) 40%, transparent); }
 .vc-cg-empty { border-radius: calc(16px * var(--sw-r, 1)); border-color: var(--sw-line, color-mix(in srgb, var(--tl-accent) 30%, transparent)); background: var(--sw-none, radial-gradient(300px 160px at 50% 0%, color-mix(in srgb, var(--tl-accent) 14%, transparent), transparent 70%)); }
+
+.vc-cg-results > * { flex-shrink: 0; }

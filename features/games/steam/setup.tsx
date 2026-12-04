@@ -73,13 +73,17 @@ function syncOpts() {
 opts.onOpen = tab => { syncOpts(); openWatcher(tab); };
 opts.sync = syncOpts;
 
+let startupGeneration = 0;
+
 export async function startSteam() {
+    const started = ++startupGeneration;
     syncOpts();
     await loadSteam();
+    if (started !== startupGeneration) return;
     startChecks();
 }
 
-export const stopSteam = () => stopChecks();
+export const stopSteam = () => { startupGeneration++; stopChecks(); };
 
 /** Before opening Steam's part of Game Hub: picks up setting changes. */
 export const syncSteam = syncOpts;

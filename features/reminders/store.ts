@@ -46,19 +46,17 @@ export const REPEATS: { id: Repeat; name: string; }[] = [
 
 const KEY = "Sonata_reminders";
 let list: Reminder[] = [];
-let loaded = false;
+let loaded: Promise<void> | undefined;
 const listeners = new Set<() => void>();
 const changed = () => { listeners.forEach(l => l()); void DataStore.set(KEY, list); };
 
 export const onRemindersChange = (l: () => void) => { listeners.add(l); return () => void listeners.delete(l); };
 export const getReminders = () => list;
 
-export async function loadReminders() {
-    if (loaded) return;
-    list = (await DataStore.get<Reminder[]>(KEY).catch(() => undefined)) ?? [];
-    loaded = true;
+export const loadReminders = () => loaded ??= DataStore.get<Reminder[]>(KEY).catch(() => undefined).then(value => {
+    list = value ?? [];
     listeners.forEach(l => l());
-}
+});
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
 

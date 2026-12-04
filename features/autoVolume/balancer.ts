@@ -96,6 +96,7 @@ export interface LogEntry {
 const POLL_MS = 300;
 
 let getSettings: () => BalancerSettings;
+let generation = 0, active = false;
 let timer: ReturnType<typeof setInterval> | null = null;
 let channelId: string | null = null;
 interface Tracked extends PersonState { samples: number[]; loudRun: number; lastChange: number; recent: Sample[]; sum: number; count: number; }
@@ -223,7 +224,7 @@ function syncMembers() {
     changed();
 }
 
-export const onVoiceStates = () => syncMembers();
+export const onVoiceStates = () => { if (active) syncMembers(); };
 
 const db = (level: number) => 20 * Math.log10(Math.max(level, 1e-5));
 
@@ -273,7 +274,8 @@ export function isEarRape(recent: Sample[], now: number, music = false): "earrap
 }
 
 async function poll() {
-    if (!channelId) return;
+    if (!active || !channelId) return;
+    const started = generation;
     const s = getSettings();
     if (!s.balance && !s.muteTooLoud) return;
     const stats: any[] = [];
@@ -281,6 +283,7 @@ async function poll() {
         MediaEngineStore.getMediaEngine().eachConnection((c: any) => { if (typeof c.getStats === "function") stats.push(c.getStats()); }, CONTEXT as any);
     } catch { return; }
     const results = await Promise.all(stats.map(p => Promise.resolve(p).catch(() => null)));
+    if (!active || started !== generation) return;
     const now = Date.now();
 
     // Unmute after the timeout.
@@ -429,22 +432,31 @@ export function release(id: string) {
 }
 
 export async function startBalancer(settings: () => BalancerSettings) {
+    const started = ++generation;
     getSettings = settings;
-    ours = (await DataStore.get(STORE_KEY)) ?? {};
-    allowed = new Set((await DataStore.get(ALLOW_KEY)) ?? []);
+    const [volumes, savedAllowed, savedManual, scaled] = await Promise.all([
+        DataStore.get<Record<string, number>>(STORE_KEY), DataStore.get<string[]>(ALLOW_KEY),
+        DataStore.get<string[]>(MANUAL_KEY), DataStore.get<number>(SCALE_KEY)
+    ]);
+    if (started !== generation) return;
+    ours = volumes ?? {};
+    allowed = new Set(savedAllowed ?? []);
     manual.clear();
-    for (const id of (await DataStore.get<string[]>(MANUAL_KEY)) ?? []) manual.add(id);
-    if (!(await DataStore.get(SCALE_KEY))) {
+    for (const id of savedManual ?? []) manual.add(id);
+    if (!scaled) {
         const join = settings().joinVolume;
         for (const [id, v] of Object.entries(ours)) if (!manual.has(id) && Math.round(v) === Math.round(join)) delete ours[id];
         void DataStore.set(STORE_KEY, ours);
         void DataStore.set(SCALE_KEY, 1);
     }
+    active = true;
     syncMembers();
     timer = setInterval(() => void poll(), POLL_MS);
 }
 
 export function stopBalancer() {
+    generation++;
+    active = false;
     if (timer) clearInterval(timer);
     timer = null;
     // Don't leave anyone muted by us.

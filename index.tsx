@@ -629,22 +629,39 @@ function scopePatch(key: string, patch: any) {
 
 const running = runningFeatures;
 const fluxSubscriptions = new Map<string, [string, (e: any) => any][]>();
+const featureStarts = new Map<string, object>();
 let qolRunning = false;
 
 function startFeature(key: string) {
     if (!canUseSonata()) return;
     if (running.has(key)) return;
     const f = FEATURES[key];
+    const attempt = {};
+    featureStarts.set(key, attempt);
     // Timed, and any failure kept, for Sonata Insights.
     const t0 = performance.now();
     try {
         // Its message-menu items are gathered into the "Sonata" submenu.
-        if (!captureMenuPatches(key, () => startPlugin(f as any))) {
-            logger.error(`Failed to start ${f.name}`);
-            startErrors.set(key, "It didn't start (see the console for details).");
-            return;
-        }
+        const start = f.start;
+        try {
+            if (start) f.start = function () {
+                const initialization: unknown = start.call(this);
+                if (initialization instanceof Promise) void initialization.catch(error => {
+                    if (featureStarts.get(key) !== attempt) return;
+                    stopFeature(key);
+                    logger.error(`Failed to start ${f.name}\n`, error);
+                    startErrors.set(key, error instanceof Error ? error.message : String(error));
+                });
+            };
+            if (!captureMenuPatches(key, () => startPlugin(f as any))) {
+                featureStarts.delete(key);
+                logger.error(`Failed to start ${f.name}`);
+                startErrors.set(key, "It didn't start (see the console for details).");
+                return;
+            }
+        } finally { f.start = start; }
     } catch (e) {
+        featureStarts.delete(key);
         logger.error(`Failed to start ${f.name}\n`, e);
         startErrors.set(key, e instanceof Error ? e.message : String(e));
         return;
@@ -673,6 +690,7 @@ function startFeature(key: string) {
 }
 
 function stopFeature(key: string) {
+    featureStarts.delete(key);
     if (!running.has(key)) return;
     const f = FEATURES[key];
     try {

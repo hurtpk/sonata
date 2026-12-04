@@ -86,6 +86,6 @@ export default definePlugin({
     },
 
     start() {
-        void loadKeys();
+        return loadKeys();
     },
 });

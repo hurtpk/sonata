@@ -108,3 +108,5 @@
 .vc-mquote-list { gap: 10px; max-height: 380px; }
 .vc-mquote-item { position: relative; overflow: hidden; border-radius: calc(14px * var(--sw-r, 1)); border: 1px solid var(--sw-line, hsl(0 0% 100% / 0.06)); background: var(--sw-card, linear-gradient(135deg, color-mix(in srgb, var(--tl-accent) 11%, transparent), hsl(0 0% 0% / 0.16) 65%)); transition: border-color 0.15s, transform 0.12s; }
 .vc-mquote-item:hover { border-color: color-mix(in srgb, var(--tl-accent) 40%, transparent); transform: translateY(-1px); }
+
+.vc-mquote-list > * { flex-shrink: 0; }

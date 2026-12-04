@@ -44,12 +44,13 @@ export default definePlugin({
     settings,
     openSettingsModal: () => openRadio(),
     start() {
-        void loadRadio();
+        const loading = loadRadio();
         host = document.createElement("div");
         host.className = "vc-radio-mini-host";
         document.body.appendChild(host);
         root = createRoot(host);
         root.render(<SafeMini />);
+        return loading;
     },
     stop() {
         stop();

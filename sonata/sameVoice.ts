@@ -14,9 +14,9 @@ import { SelectedChannelStore, useStateFromStores } from "@webpack/common";
 const sameLabel = (channel: any) => channel?.isDM?.() || channel?.isGroupDM?.() ? "In same call" : "In same voice";
 
 /** The voice status line's label; a hook, so it updates when you join or leave. */
-export function useSameVoiceLabel(channel: any, label: string) {
+export function useSameVoiceLabel(channel: any, label: string, streaming = false) {
     const mine = useStateFromStores([SelectedChannelStore], () => SelectedChannelStore.getVoiceChannelId());
-    return channel?.id && channel.id === mine ? sameLabel(channel) : label;
+    return !streaming && channel?.id && channel.id === mine ? sameLabel(channel) : label;
 }
 
 /** The friends list's "In voice" (only given the channel ID; not called as a hook there). */
@@ -29,8 +29,8 @@ export const sameVoicePatches = [
         // The voice status line: speaker icon + "In voice" / "In a call" / "In a stage".
         find: /hideTooltip:\i=!1,canTruncate:\i=!0,showChannelName:/,
         replacement: {
-            match: /(\i=)(\i\?\i\.intl\.string\(\i\.t\["9FaEzi"\]\):(\i)\.isGuildStageVoice\(\)\?\i\.intl\.string\(\i\.t\.QygGCN\):\i\.intl\.string\(\i\.t\.msxteM\))(?=,\i=null!=)/,
-            replace: "$1$self.useSameVoiceLabel($3,$2)",
+            match: /(\i=)((?:(\i)\?\i\.intl\.string\(\i\.t\.eXan7B\):)?\i\?\i\.intl\.string\(\i\.t\["9FaEzi"\]\):(\i)\.isGuildStageVoice\(\)\?\i\.intl\.string\(\i\.t\.QygGCN\):\i\.intl\.string\(\i\.t\.msxteM\))/,
+            replace: (_match: string, assignment: string, label: string, streaming: string, channel: string) => `${assignment}$self.useSameVoiceLabel(${channel},${label},${streaming || "false"})`,
         },
     },
     {

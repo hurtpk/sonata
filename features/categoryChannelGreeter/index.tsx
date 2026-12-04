@@ -152,7 +152,7 @@ export default definePlugin({
 
     start() {
         migrate();
-        void loadLog();
+        return loadLog();
     },
 
     stop() {

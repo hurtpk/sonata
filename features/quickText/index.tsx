@@ -64,6 +64,6 @@ export default definePlugin({
     },
 
     start() {
-        void loadSnippets();
+        return loadSnippets();
     },
 });

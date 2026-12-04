@@ -23,6 +23,7 @@ const TICK_MS = 2000;
 
 let timer: ReturnType<typeof setInterval> | null = null;
 let busy = false;
+let generation = 0;
 
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
@@ -66,10 +67,12 @@ export async function sendOne(item: Q.ScheduledMessage) {
 export async function tick() {
     if (busy || !Q.isLoaded()) return;
     busy = true;
+    const current = generation;
     try {
         markMissed();
         const due = Q.pending().filter(i => i.sendAt <= Date.now());
         for (let i = 0; i < due.length; i++) {
+            if (current !== generation) return;
             await sendOne(due[i]);
             if (i < due.length - 1) await wait(SEND_GAP_MS);
         }
@@ -82,9 +85,17 @@ export function startScheduler() {
     stopScheduler();
     markMissed();
     timer = setInterval(tick, TICK_MS);
+    void tick();
+    document.addEventListener("visibilitychange", onWake);
+    window.addEventListener("focus", onWake);
 }
 
+const onWake = () => { if (!document.hidden) void tick(); };
+
 export function stopScheduler() {
+    generation++;
     if (timer) clearInterval(timer);
     timer = null;
+    document.removeEventListener("visibilitychange", onWake);
+    window.removeEventListener("focus", onWake);
 }

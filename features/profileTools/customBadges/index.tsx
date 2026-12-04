@@ -60,8 +60,9 @@ export default definePlugin({
     openSettingsModal: () => openBadges(),
 
     start() {
-        void loadBadges();
+        const loading = loadBadges();
         addProfileBadge(badge);
+        return loading;
     },
     stop() {
         removeProfileBadge(badge);

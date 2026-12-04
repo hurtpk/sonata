@@ -147,3 +147,5 @@
 .vc-bm-fix, .vc-bm-host, .vc-bm-cmd, .vc-bm-bopt, .vc-bm-step { flex-shrink: 0; }
 /* In the window, long lists use the window's own scrolling instead of a smaller box of their own. */
 .vc-sw .vc-bm-fixes, .vc-sw .vc-bm-perms, .vc-sw .vc-bm-cmds { max-height: none; overflow: visible; padding-right: 0; }
+
+.vc-bm-perms > *, .vc-bm-fixes > *, .vc-bm-cmds > *, .vc-bm-bopts > * { flex-shrink: 0; }

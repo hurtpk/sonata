@@ -206,7 +206,7 @@ export default definePlugin({
         wrap(GuildRoleStore, "getRolesSnapshot", orig => function (this: any, g: string) { return withMine(g, orig.call(this, g)); });
         wrap(GuildRoleStore, "getUnsafeMutableRoles", orig => function (this: any, g: string) { return withMine(g, orig.call(this, g)); });
         stopListening = onNamesChange(refresh);
-        void loadNames().then(refresh);
+        return loadNames().then(() => { if (active) refresh(); });
     },
 
     stop() {

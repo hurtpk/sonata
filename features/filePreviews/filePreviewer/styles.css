@@ -219,3 +219,5 @@
 .vc-fprev-fontcard-meta { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--text-muted); }
 .vc-fprev-fontcard-meta b { font-size: 13px; color: var(--text-default, var(--text-normal)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vc-fprev-fontcard-open { margin-left: auto; padding: 3px 10px; border-radius: 8px; font-weight: 700; color: var(--brand-500); background: color-mix(in srgb, var(--brand-500) 14%, transparent); }
+
+.vc-fprev-rows > * { flex-shrink: 0; }

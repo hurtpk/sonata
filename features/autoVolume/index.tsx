@@ -151,7 +151,7 @@ export default definePlugin({
     },
 
     start() {
-        void startBalancer(current);
+        return startBalancer(current);
     },
 
     stop() {

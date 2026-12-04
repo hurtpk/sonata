@@ -91,6 +91,8 @@ const sawCodeFrom = (m: any) => {
     if (m?.author?.id && SONATA_CODE.test(m.content ?? "")) noteSonataMessage(m.author.id);
 };
 
+let startupGeneration = 0;
+
 export default definePlugin({
     name: "SonataBadge",
     description: "A floating, shining light-blue ♫ next to the names of other people who use Sonata — in chat, the member list and DMs. Optionally lets other Sonata users see yours, with an invisible marker in your About Me.",
@@ -111,7 +113,9 @@ export default definePlugin({
     },
 
     async start() {
+        const started = ++startupGeneration;
         await loadSonataUsers();
+        if (started !== startupGeneration) return;
         // Your own messages show the note while your marker is on.
         const me = UserStore.getCurrentUser()?.id;
         if (me && settings.store.showOthers) noteSonataMessage(me);
@@ -119,6 +123,7 @@ export default definePlugin({
     },
 
     stop() {
+        startupGeneration++;
         SettingsStore.removeChangeListener(MARKER_PATH, onSetting);
     },
 });

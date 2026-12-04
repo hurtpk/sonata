@@ -104,7 +104,10 @@ export function robloxAccessory({ message }: Record<string, any>) {
     );
 }
 
+let startupGeneration = 0;
+
 export async function startRoblox() {
+    const started = ++startupGeneration;
     applyRates();
     sources.rolimons = robloxSettings.store.rolimons !== false;
     sources.apiKey = robloxSettings.store.apiKey ?? "";
@@ -112,6 +115,7 @@ export async function startRoblox() {
     setGroupAlerts(robloxSettings.store.groupAlerts !== false);
     setPeopleAlerts(robloxSettings.store.peopleAlerts !== false);
     await Promise.all([loadGroups(), loadPeople(), loadSaved()]);
+    if (started !== startupGeneration) return;
     startGroupChecks(() => Number(robloxSettings.store.groupHours) || 3);
     startPeopleChecks(() => Number(robloxSettings.store.groupHours) || 3);
     startMe(() => Number(robloxSettings.store.groupHours) || 3);
@@ -122,6 +126,7 @@ export async function startRoblox() {
 }
 
 export function stopRoblox() {
+    startupGeneration++;
     stopGroupChecks();
     stopPeopleChecks();
     stopMe();

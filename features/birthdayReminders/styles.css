@@ -159,3 +159,5 @@
 .vc-bday-paint i { width: 10px; height: 10px; border-radius: 50%; box-shadow: var(--sw-noglow, 0 0 6px var(--m)); }
 .vc-bday-paint-on { border-color: var(--m); }
 .vc-bday-card .vc-bday-colors { padding-top: 2px; }
+
+.vc-bday-picker-menu > * { flex-shrink: 0; }

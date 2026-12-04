@@ -157,23 +157,25 @@ export async function checkGames(appids?: number[]) {
 }
 
 let timer: ReturnType<typeof setTimeout> | null = null;
+let generation = 0, active = false;
 
 export async function runCheck() {
     if (status.running) return;
     opts.sync();
     status.running = true; status.error = ""; tell();
+    const started = generation;
     try { await checkGames(); } catch (e) { status.error = e instanceof Error ? e.message : String(e); }
     status.running = false;
     status.lastRun = Date.now();
-    schedule(opts.hours * 3600_000);
+    if (active && started === generation) schedule(opts.hours * 3600_000);
     tell();
 }
 
 function schedule(ms: number) {
     if (timer) clearTimeout(timer);
     status.nextRun = Date.now() + ms;
-    timer = setTimeout(() => void runCheck(), ms);
+    timer = setTimeout(() => { if (status.running) schedule(1000); else void runCheck(); }, ms);
 }
 
-export function startChecks() { schedule(60_000); tell(); }
-export function stopChecks() { if (timer) clearTimeout(timer); timer = null; status.nextRun = 0; }
+export function startChecks() { generation++; active = true; schedule(60_000); tell(); }
+export function stopChecks() { generation++; active = false; if (timer) clearTimeout(timer); timer = null; status.nextRun = 0; }

@@ -33,6 +33,7 @@ export const settings = defineFeatureSettings("reminders", {
 
 const defaultColor = () => (settings.store.defaultColor as ColorId) ?? "blue";
 let running = false;
+let generation = 0;
 export const remindersRunning = () => running;
 
 /** Opens the Reminders window with a new reminder started (used by To-do Lists too). */
@@ -79,6 +80,7 @@ let poll: ReturnType<typeof setInterval> | null = null;
 let unsub: (() => void) | null = null;
 
 function check() {
+    if (!running) return;
     if (timer) clearTimeout(timer);
     timer = null;
     setRingOptions({ volume: (Number(settings.store.volume ?? 60) || 0) / 100, desktop: settings.store.desktop !== false });
@@ -105,9 +107,11 @@ export default definePlugin({
     chatBarButton: { icon: BellIcon, render: ReminderButton },
 
     async start() {
+        const started = ++generation;
         running = true;
         mountBanners();
         await loadReminders();
+        if (started !== generation) return;
         unsub = onRemindersChange(check);
         check();
         // A safety net (a sleeping computer can delay timers) and a check whenever Discord comes back.
@@ -117,6 +121,7 @@ export default definePlugin({
     },
 
     stop() {
+        generation++;
         running = false;
         if (timer) clearTimeout(timer);
         if (poll) clearInterval(poll);

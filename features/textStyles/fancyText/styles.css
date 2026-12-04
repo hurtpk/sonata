@@ -46,3 +46,5 @@
 .vc-fancy-preview { padding: 16px; border-radius: calc(14px * var(--sw-r, 1)); font-size: 24px; color: #fff; text-align: center; overflow-wrap: anywhere; background: var(--sw-inner, hsl(0 0% 0% / 0.28));
     box-shadow: inset 0 0 30px -12px color-mix(in srgb, var(--tl-accent) 60%, transparent); }
 .vc-fancy-mixer-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+.vc-fancy-scroll > *, .vc-fancy-mixer > * { flex-shrink: 0; }

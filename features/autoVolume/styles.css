@@ -73,3 +73,5 @@
 /* 2026-10 refresh: roomier, with colour fades and glows. */
 .vc-avb-section { gap: 8px; }
 .vc-avb-row-talking { box-shadow: none; }
+
+.vc-avb-section > * { flex-shrink: 0; }
