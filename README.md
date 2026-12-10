@@ -8,6 +8,20 @@ It's a plugin for **Equicord**, a Discord mod. This guide installs both. It take
 
 > **Heads-up:** client mods like Equicord are against Discord's Terms of Service. People rarely get in trouble for using one, but it's your call.
 
+## macOS
+
+Download **[Install Sonata.command](https://github.com/hurtpk/sonata/raw/main/Install%20Sonata.command)**. For the first launch, open Terminal and run:
+
+```bash
+bash "$HOME/Downloads/Install Sonata.command"
+```
+
+After that, double-click the file to update or repair Sonata. It supports Apple Silicon and Intel Macs, prepares Node.js and the required pnpm in your own user folder, and builds Sonata into Equicord. A new Equicord goes in `~/Equicord` to avoid syncing build files through iCloud Documents. Existing installations in `~/Documents/Equicord` or `~/Equicord` are reused.
+
+If Apple Command Line Tools are missing, finish their installation when prompted and run the file again. Choose your Discord installation when Equicord's installer opens, then quit Discord with **Cmd+Q** and reopen it. The **Disconnect** option removes Equicord from Discord and keeps your files.
+
+Media Downloader can install its optional yt-dlp and FFmpeg tools if Homebrew is already available. Local Image to Text does not support macOS yet. The installer has shell checks and simulated setup tests; a full installation on a real Mac has not been verified yet.
+
 ---
 
 ## 1. Install what you need (one time)

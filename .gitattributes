@@ -3,3 +3,4 @@
 *.bat -text
 *.txt text eol=crlf
 *.patch text eol=lf
+*.command text eol=lf

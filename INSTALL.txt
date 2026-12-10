@@ -13,6 +13,21 @@ Service. People rarely get in trouble for using one, but it's your call.
  THE EASY WAY  (about 5-10 minutes)
 ----------------------------------------------------------------------
 
+On a Mac, download this version instead:
+
+  https://github.com/hurtpk/sonata/raw/main/Install%20Sonata.command
+
+For the first launch, open Terminal and run:
+
+  bash "$HOME/Downloads/Install Sonata.command"
+
+Later, double-click it to update or repair. If Apple Command Line Tools
+are missing, finish their installation and run the file again. Choose
+your Discord when prompted, then quit Discord with Cmd+Q and reopen it.
+The Mac installer has not yet been verified on an actual Mac.
+
+Windows:
+
 1. Download the installer - it's the only file you need:
 
      https://github.com/hurtpk/sonata/raw/main/Install%20Sonata.bat
