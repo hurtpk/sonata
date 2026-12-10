@@ -32,7 +32,7 @@ index 6361de8c1..7b8c1e846 100644
              replacement: {
 -                match: /(?<=handleContextMenu.{0,150})(?=link:(\i)\.url)/,
 -                replace: "...$1,"
-+                match: /(handleContextMenu=\(\i,(\i)\)=>[\s\S]{0,650}?)(?=link:\2\.url)/,
++                match: /(handleContextMenu=\(\i,(\i)\)=>[\s\S]{0,650}?)(?=(?:link:\2\.url|gif:\2[,}]))/,
 +                replace: "$1...$2,"
              }
          }
@@ -266,3 +266,25 @@ index d57311217..fcef132a0 100644
      exports = module.exports;
  
      if (typeof require === "function" && require.c) {
+diff --git a/src/plugins/_api/badges/index.tsx b/src/plugins/_api/badges/index.tsx
+index aa8111a4d..1e79340c6 100644
+--- a/src/plugins/_api/badges/index.tsx
++++ b/src/plugins/_api/badges/index.tsx
+@@ -143,15 +143,9 @@ export default definePlugin({
+                     match: /alt:" ","aria-hidden":!0,src:.{0,50}(\i).iconSrc/,
+                     replace: "...$1.props,$&"
+                 },
+-                // Path with 2026-04-badge-discovery OFF
+                 {
+-                    match: /(?<=forceOpen:.{0,40}?ariaHidden:!0,)children:(?=.{0,50}?(\i)\.id)/,
+-                    replace: "children:$1.component?$self.renderBadgeComponent({...$1}):"
+-                },
+-                // Path with 2026-04-badge-discovery ON
+-                {
+-                    match: /(?<=fallbackIconSrc:.{0,50}?)children:(?=.{0,50}?(\i)\.id)/,
+-                    replace: "children:$1.component?$self.renderBadgeComponent({...$1}):"
++                    match: /(forceOpen:.{0,40}?ariaHidden:!0,|fallbackIconSrc:.{0,100}?)children:(?=.{0,70}?(\i)\.id)/g,
++                    replace: "$1children:$2.component?$self.renderBadgeComponent({...$2}):"
+                 },
+                 // handle onClick and onContextMenu
+                 {

@@ -2230,7 +2230,7 @@ function FakeMessageModal({ modalProps, channelId }: FakeMessageModalProps) {
                                 ref={el => { if (el) (el as any).__fakedmsRef = el; }}
                                 id="fakedms-datetime-picker"
                             />
-                            <Button size="small" onClick={() => {
+                            <Button variant="secondary" className="vc-tool-btn" size="small" aria-label="Choose date and time" onClick={() => {
                                 const el = document.getElementById("fakedms-datetime-picker") as HTMLInputElement;
                                 el?.showPicker?.();
                             }}>
@@ -2242,7 +2242,7 @@ function FakeMessageModal({ modalProps, channelId }: FakeMessageModalProps) {
                     </Flex>
                     <Flex style={{ gap: 6, flexWrap: "wrap", marginTop: 8 }}>
                         {presets.map(p => (
-                            <Button key={p.label} size="small" onClick={p.fn}>{p.label}</Button>
+                            <Button key={p.label} variant="secondary" className="vc-tool-btn" size="small" onClick={p.fn}>{p.label}</Button>
                         ))}
                     </Flex>
                 </section>

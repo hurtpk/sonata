@@ -19,6 +19,16 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
     {
+        version: "2026.12.10",
+        date: "December 10, 2026",
+        title: "Dropdown and Discord fixes",
+        items: [
+            { icon: "wrench", text: "User dropdowns stay attached to their fields when feature windows open. Fixed the low-contrast timestamp buttons in Fake DMs." },
+            { icon: "shield", text: "Updated custom badges and GIF context menus for Discord's latest build." },
+            { icon: "download", text: "Added a Mac installer preview for setup, updates and repair." },
+        ],
+    },
+    {
         version: "2026.12.04",
         date: "December 4, 2026",
         title: "Reminder and feature fixes",

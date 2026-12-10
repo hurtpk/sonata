@@ -119,8 +119,8 @@
 /* Switching parts in a group window: the window stays put, no opening animation. */
 .vc-sw-still:not(.vc-sw-layer-closing) .vc-sw { animation: none; }
 
-@keyframes vc-sw-in { from { opacity: 0; transform: scale(0.98) translateY(4px); } }
-@keyframes vc-sw-out { to { opacity: 0; transform: scale(0.98); } }
+@keyframes vc-sw-in { from { opacity: 0; } }
+@keyframes vc-sw-out { to { opacity: 0; } }
 
 .vc-sw-top {
     flex: none;

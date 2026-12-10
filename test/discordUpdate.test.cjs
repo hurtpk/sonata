@@ -12,8 +12,8 @@ const vm = require("node:vm");
 const ts = require("typescript");
 
 const sonata = path.resolve(__dirname, "..");
-const root = path.resolve(sonata, "../../..");
-const dummy = new Proxy(function () { return dummy; }, { get: (_target, key) => key === "__esModule" ? true : dummy });
+const root = process.env.SONATA_EQUICORD_ROOT || path.resolve(sonata, "../../..");
+const dummy = new Proxy(function () { return dummy; }, { get: (_target, key) => key === Symbol.toPrimitive ? () => "stub" : key === "__esModule" ? true : dummy });
 
 function patches(file) {
     const source = ts.transpileModule(fs.readFileSync(path.join(root, file), "utf8"), {
@@ -87,4 +87,32 @@ test("Platform patch updates identify properties while preserving connection fie
     assert.equal(payload.properties.os, "Windows");
     assert.equal(payload.token, "test");
     assert.equal(payload.presence, null);
+});
+
+test("Badges render custom components with both legacy and current tooltip props", () => {
+    const replacement = patches("src/plugins/_api/badges/index.tsx")[0].replacement.find(value => value.match.source.includes("fallbackIconSrc"));
+    const legacy = 'h({forceOpen:open,ariaHidden:!0,children:h("a",{id:e.id})})';
+    const current = 'h({shouldShow:!open,legacyBadgeId:e.id,userId:user?.id,fallbackTitle:e.description,fallbackIconSrc:e.iconSrc??e.simple_icon_url??icon(e.icon),children:h("a",{children:body})},`${e.id}-0`)';
+    const source = `function badge(e){return [${legacy},${current}]}`;
+    const context = { open: false, user: null, body: "icon", icon: () => "icon", h: value => typeof value === "string" ? "native" : value, plugin: { renderBadgeComponent: badge => badge.component() } };
+    vm.runInNewContext(apply(source, { replacement }), context);
+    assert(context.badge({ id: "test", iconSrc: "image" }).every(value => value.children === "native"));
+    assert(context.badge({ id: "test", iconSrc: "image", component: () => "custom" }).every(value => value.children === "custom"));
+});
+
+for (const props of ["link:t.url", "gif:t"]) test(`GIF context menus preserve ${props} and expose the complete GIF`, async () => {
+    const patch = patches("src/equicordplugins/equicordHelper/index.tsx").find(value => value.find === "renderEmptyFavorite");
+    const source = `class Picker{props={};handleContextMenu=(e,t)=>{null!=this.props.onContextMenu?this.props.onContextMenu(e,t):(b.p5||M.q("GIFPickerContextMenu"))&&T.open(e,async()=>{let{default:e}=await Promise.all([n.e(476662),n.e(447505)]).then(n.bind(n,400017));return n=>jsx(e,{...n,${props}})})}};this.Picker=Picker;`;
+    let render;
+    const loader = Object.assign(() => ({ default: "Menu" }), { e: async () => {} });
+    const context = { b: { p5: true }, M: { q: () => true }, T: { open: (_event, callback) => { render = callback; } }, n: loader, jsx: (_type, value) => value };
+    vm.runInNewContext(apply(source, patch), context);
+    const picker = new context.Picker(), gif = { url: "https://example.com/gif", src: "gif.mp4", format: 2 }, onClose = () => {};
+    picker.handleContextMenu({}, gif);
+    const result = (await render())({ onClose });
+    assert.equal(result.url, gif.url);
+    assert.equal(result.src, gif.src);
+    assert.equal(result.onClose, onClose);
+    if (props === "gif:t") assert.equal(result.gif, gif);
+    else assert.equal(result.link, gif.url);
 });
